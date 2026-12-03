@@ -1,0 +1,38 @@
+name: CI
+# The release workflow calls this on every push to main
+on:
+  pull_request:
+  workflow_call:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Fetch node version from .tool-versions
+        run: echo "NODE_VERSION=$(grep '^nodejs ' .tool-versions | awk '{print $2}')" >> $GITHUB_ENV
+      - name: Use Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install dependencies
+        run: npm ci
+      - name: Check formatting
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Run unit tests
+        run: npm run test:ci
+      - name: Build
+        run: npm run build
+      # Consumers install this package from GitHub, so they get the committed
+      # dist folder. It must match the source.
+      - name: Check that dist is up to date
+        run: |
+          if [ -n "$(git status --porcelain -- dist)" ]; then
+            git status --short -- dist
+            echo "dist is out of date. Run 'npm run build' and commit the result."
+            exit 1
+          fi

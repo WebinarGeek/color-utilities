@@ -1,0 +1,2 @@
+# Build output is committed, so consumers can install from GitHub. Fold it in diffs.
+dist/** linguist-generated=true

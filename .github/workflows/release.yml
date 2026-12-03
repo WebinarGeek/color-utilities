@@ -1,0 +1,45 @@
+name: Release
+# Creates the tag and GitHub release for a new version in package.json.
+# Consumers install a tag with "github:WebinarGeek/color-utilities#semver:^x.y.z".
+on:
+  push:
+    branches:
+      - main
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Read version
+        run: echo "TAG=v$(node -p "require('./package.json').version")" >> $GITHUB_ENV
+      - name: Create tag and GitHub release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$TAG" = "v0.0.0" ]; then
+            echo "No version released yet."
+            exit 0
+          fi
+          if git rev-parse --verify --quiet "refs/tags/$TAG" > /dev/null; then
+            echo "$TAG already exists, nothing to release."
+            exit 0
+          fi
+          # The changelog section of this version, from its heading to the next one
+          VERSION="${TAG#v}"
+          awk -v heading="## $VERSION" '
+            $0 == heading { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md
