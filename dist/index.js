@@ -5588,111 +5588,6 @@ function parseIntHex(value) {
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-// src/materialTheme.ts
-const warningColor = "#FFD51F";
-const successColor = "#70804F";
-const FULL_THEME_COLORFULNESS = 10;
-/**
-* How colorful a color is: 0 for black, white and every gray, about 100 for
-* bright colors. This is the chroma in the Lab color space, which is 0 for
-* every gray. The chroma in HCT, used by the rest of this file, is not.
-*/
-const colorfulness = (argb) => {
-	const [, greenToRed, blueToYellow] = labFromArgb(argb);
-	return Math.hypot(greenToRed, blueToYellow);
-};
-/**
-* Material makes every theme colorful, also for a gray brand color: black
-* gives a pink theme and white gives a teal theme. So the closer the brand
-* color is to gray, the less color the theme gets. Gray gives a gray theme.
-*/
-const palettesFor = (argb) => {
-	const palettes = CorePalette.of(argb);
-	const brandColorfulness = colorfulness(argb);
-	if (brandColorfulness >= FULL_THEME_COLORFULNESS) return palettes;
-	const colorShare = brandColorfulness / FULL_THEME_COLORFULNESS;
-	const withLessColor = (palette) => TonalPalette.fromHueAndChroma(palette.hue, palette.chroma * colorShare);
-	return {
-		a1: withLessColor(palettes.a1),
-		a2: withLessColor(palettes.a2),
-		a3: withLessColor(palettes.a3),
-		error: palettes.error,
-		n1: withLessColor(palettes.n1),
-		n2: withLessColor(palettes.n2)
-	};
-};
-/**
-* Uses the color roles of Tonal Spot with the palettes of CorePalette. This
-* keeps the colors as vibrant as the deprecated `themeFromSourceColor`.
-*/
-const createDynamicScheme = ({ highContrast, palettes, source, theme }) => new DynamicScheme({
-	contrastLevel: highContrast ? 1 : 0,
-	isDark: theme === "dark",
-	neutralPalette: palettes.n1,
-	neutralVariantPalette: palettes.n2,
-	primaryPalette: palettes.a1,
-	secondaryPalette: palettes.a2,
-	sourceColorHct: Hct.fromInt(source),
-	tertiaryPalette: palettes.a3,
-	variant: Variant.TONAL_SPOT
-});
-const createColorGroup = ({ highContrast, theme, value }) => {
-	const scheme = createDynamicScheme({
-		highContrast,
-		palettes: palettesFor(value),
-		source: value,
-		theme
-	});
-	return {
-		color: scheme.primary,
-		colorContainer: scheme.primaryContainer,
-		onColor: scheme.onPrimary,
-		onColorContainer: scheme.onPrimaryContainer
-	};
-};
-/**
-* Generates the Material schemes. Most projects need `getThemeColors` instead,
-* which returns the color for each token.
-*/
-const generateMaterialTheme = ({ accentColor, highContrast = false, secondaryColor }) => {
-	const source = argbFromHex(accentColor);
-	const palettes = palettesFor(source);
-	return {
-		customColors: [
-			secondaryColor,
-			warningColor,
-			successColor
-		].map((extraColor) => {
-			const value = argbFromHex(extraColor);
-			return {
-				dark: createColorGroup({
-					highContrast,
-					theme: "dark",
-					value
-				}),
-				light: createColorGroup({
-					highContrast,
-					theme: "light",
-					value
-				})
-			};
-		}),
-		schemes: {
-			dark: createDynamicScheme({
-				highContrast,
-				palettes,
-				source,
-				theme: "dark"
-			}),
-			light: createDynamicScheme({
-				highContrast,
-				palettes,
-				source,
-				theme: "light"
-			})
-		}
-	};
-};
 // src/default-themes.json
 var default_themes_default = {
 	light: {
@@ -5902,6 +5797,58 @@ var default_themes_default = {
 		"scrim": "#000000"
 	}
 };
+// src/materialTheme.ts
+const warningColor = "#FFD51F";
+const successColor = "#70804F";
+const FULL_THEME_CHROMA = 10;
+/**
+* Material makes every theme colorful, also for gray: black gives a pink theme.
+* So we reduce the color of the theme when the brand color is almost gray.
+*/
+const createPalettes = (argb) => {
+	const palettes = CorePalette.of(argb);
+	const [, a, b] = labFromArgb(argb);
+	const colorShare = Math.hypot(a, b) / FULL_THEME_CHROMA;
+	if (colorShare >= 1) return palettes;
+	const mute = ({ chroma, hue }) => TonalPalette.fromHueAndChroma(hue, chroma * colorShare);
+	return {
+		a1: mute(palettes.a1),
+		a2: mute(palettes.a2),
+		a3: mute(palettes.a3),
+		error: palettes.error,
+		n1: mute(palettes.n1),
+		n2: mute(palettes.n2)
+	};
+};
+/**
+* Uses CorePalette, because the default Tonal Spot palettes are less vibrant
+* than the deprecated `themeFromSourceColor`.
+*/
+const createSchemes = (color, highContrast) => {
+	const source = argbFromHex(color);
+	const palettes = createPalettes(source);
+	const createScheme = (isDark) => new DynamicScheme({
+		contrastLevel: highContrast ? 1 : 0,
+		isDark,
+		neutralPalette: palettes.n1,
+		neutralVariantPalette: palettes.n2,
+		primaryPalette: palettes.a1,
+		secondaryPalette: palettes.a2,
+		sourceColorHct: Hct.fromInt(source),
+		tertiaryPalette: palettes.a3,
+		variant: Variant.TONAL_SPOT
+	});
+	return {
+		dark: createScheme(true),
+		light: createScheme(false)
+	};
+};
+const generateMaterialTheme = ({ accentColor, highContrast = false, secondaryColor }) => ({
+	accent: createSchemes(accentColor, highContrast),
+	secondary: createSchemes(secondaryColor, highContrast),
+	success: createSchemes(successColor, highContrast),
+	warning: createSchemes(warningColor, highContrast)
+});
 // src/types.ts
 const defaultAccentColor = "#1E69FF";
 const defaultSecondaryColor = "#FF9D1F";
@@ -5924,15 +5871,14 @@ const getOnColor = (argb) => {
 };
 const getDefaultThemeColors = ({ highContrast = false, theme }) => ({ ...default_themes_default[highContrast ? `${theme}HighContrast` : theme] });
 const getCustomThemeColors = ({ accentColor, applyExactThemeColors = false, highContrast = false, secondaryColor, theme }) => {
-	const { customColors, schemes } = generateMaterialTheme({
+	const { accent: accentSchemes, secondary: tertiary, success, warning } = generateMaterialTheme({
 		accentColor,
 		highContrast,
 		secondaryColor
 	});
-	const scheme = schemes[theme];
+	const scheme = accentSchemes[theme];
 	const oppositeTheme = getOppositeTheme(theme);
-	const oppositeScheme = schemes[oppositeTheme];
-	const [tertiary, warning, success] = customColors;
+	const oppositeScheme = accentSchemes[oppositeTheme];
 	const useExactColors = applyExactThemeColors && !highContrast;
 	const accent = argbFromHex(accentColor);
 	const secondary = argbFromHex(secondaryColor);
@@ -5953,16 +5899,16 @@ const getCustomThemeColors = ({ accentColor, applyExactThemeColors = false, high
 		"on-primary-container": scheme.onPrimaryContainer,
 		"on-secondary": scheme.onSecondary,
 		"on-secondary-container": scheme.onSecondaryContainer,
-		"on-success": success[theme].onColor,
-		"on-success-container": success[theme].onColorContainer,
-		"on-success-opposite": success[oppositeTheme].onColor,
+		"on-success": success[theme].onPrimary,
+		"on-success-container": success[theme].onPrimaryContainer,
+		"on-success-opposite": success[oppositeTheme].onPrimary,
 		"on-surface": scheme.onSurface,
 		"on-surface-variant": scheme.onSurfaceVariant,
-		"on-tertiary": useExactColors ? getOnColor(secondary) : tertiary[theme].onColor,
-		"on-tertiary-container": tertiary[theme].onColorContainer,
-		"on-warning": warning[theme].onColor,
-		"on-warning-container": warning[theme].onColorContainer,
-		"on-warning-opposite": warning[oppositeTheme].onColor,
+		"on-tertiary": useExactColors ? getOnColor(secondary) : tertiary[theme].onPrimary,
+		"on-tertiary-container": tertiary[theme].onPrimaryContainer,
+		"on-warning": warning[theme].onPrimary,
+		"on-warning-container": warning[theme].onPrimaryContainer,
+		"on-warning-opposite": warning[oppositeTheme].onPrimary,
 		outline: scheme.outline,
 		"outline-variant": scheme.outlineVariant,
 		primary: useExactColors ? accent : scheme.primary,
@@ -5971,9 +5917,9 @@ const getCustomThemeColors = ({ accentColor, applyExactThemeColors = false, high
 		secondary: scheme.secondary,
 		"secondary-container": scheme.secondaryContainer,
 		shadow: argbFromHex(default_themes_default[theme].shadow),
-		success: success[theme].color,
-		"success-container": success[theme].colorContainer,
-		"success-opposite": success[oppositeTheme].color,
+		success: success[theme].primary,
+		"success-container": success[theme].primaryContainer,
+		"success-opposite": success[oppositeTheme].primary,
 		surface: scheme.surface,
 		"surface-container": scheme.surfaceContainer,
 		"surface-container-high": scheme.surfaceContainerHigh,
@@ -5981,11 +5927,11 @@ const getCustomThemeColors = ({ accentColor, applyExactThemeColors = false, high
 		"surface-container-low": scheme.surfaceContainerLow,
 		"surface-container-lowest": scheme.surfaceContainerLowest,
 		"surface-variant": scheme.surfaceVariant,
-		tertiary: useExactColors ? secondary : tertiary[theme].color,
-		"tertiary-container": tertiary[theme].colorContainer,
-		warning: warning[theme].color,
-		"warning-container": warning[theme].colorContainer,
-		"warning-opposite": warning[oppositeTheme].color
+		tertiary: useExactColors ? secondary : tertiary[theme].primary,
+		"tertiary-container": tertiary[theme].primaryContainer,
+		warning: warning[theme].primary,
+		"warning-container": warning[theme].primaryContainer,
+		"warning-opposite": warning[oppositeTheme].primary
 	};
 	return Object.fromEntries(Object.entries(colors).map(([token, argb]) => [token, hexFromArgb(argb)]));
 };
@@ -6000,4 +5946,4 @@ const getThemeColors = ({ accentColor, applyExactThemeColors, customThemeEnabled
 	highContrast,
 	theme
 });
-export { defaultAccentColor, defaultCustomColor, defaultSecondaryColor, defaultTheme, generateMaterialTheme, getOppositeTheme, getThemeColors, isTheme, isValidHexColor, themes };
+export { defaultAccentColor, defaultCustomColor, defaultSecondaryColor, defaultTheme, getOppositeTheme, getThemeColors, isTheme, isValidHexColor, themes };

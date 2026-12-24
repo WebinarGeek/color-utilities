@@ -61,16 +61,16 @@ const getCustomThemeColors = ({
   secondaryColor: string
   theme: ThemeType
 }): ThemeColors => {
-  const { customColors, schemes } = generateMaterialTheme({
-    accentColor,
-    highContrast,
-    secondaryColor,
-  })
-  const scheme = schemes[theme]
+  const {
+    accent: accentSchemes,
+    // Our products call this color "secondary". It is "tertiary" in Material.
+    secondary: tertiary,
+    success,
+    warning,
+  } = generateMaterialTheme({ accentColor, highContrast, secondaryColor })
+  const scheme = accentSchemes[theme]
   const oppositeTheme = getOppositeTheme(theme)
-  const oppositeScheme = schemes[oppositeTheme]
-  // Our products call this color "secondary". It is "tertiary" in Material.
-  const [tertiary, warning, success] = customColors
+  const oppositeScheme = accentSchemes[oppositeTheme]
 
   // Exact brand colors can fail the contrast rules, so high contrast wins
   const useExactColors = applyExactThemeColors && !highContrast
@@ -99,19 +99,19 @@ const getCustomThemeColors = ({
     'on-primary-container': scheme.onPrimaryContainer,
     'on-secondary': scheme.onSecondary,
     'on-secondary-container': scheme.onSecondaryContainer,
-    'on-success': success[theme].onColor,
-    'on-success-container': success[theme].onColorContainer,
+    'on-success': success[theme].onPrimary,
+    'on-success-container': success[theme].onPrimaryContainer,
 
-    'on-success-opposite': success[oppositeTheme].onColor,
+    'on-success-opposite': success[oppositeTheme].onPrimary,
     'on-surface': scheme.onSurface,
     'on-surface-variant': scheme.onSurfaceVariant,
     'on-tertiary': useExactColors
       ? getOnColor(secondary)
-      : tertiary[theme].onColor,
-    'on-tertiary-container': tertiary[theme].onColorContainer,
-    'on-warning': warning[theme].onColor,
-    'on-warning-container': warning[theme].onColorContainer,
-    'on-warning-opposite': warning[oppositeTheme].onColor,
+      : tertiary[theme].onPrimary,
+    'on-tertiary-container': tertiary[theme].onPrimaryContainer,
+    'on-warning': warning[theme].onPrimary,
+    'on-warning-container': warning[theme].onPrimaryContainer,
+    'on-warning-opposite': warning[oppositeTheme].onPrimary,
     outline: scheme.outline,
     'outline-variant': scheme.outlineVariant,
 
@@ -122,10 +122,10 @@ const getCustomThemeColors = ({
     secondary: scheme.secondary,
     'secondary-container': scheme.secondaryContainer,
     shadow: argbFromHex(defaultThemes[theme].shadow),
-    success: success[theme].color,
-    'success-container': success[theme].colorContainer,
+    success: success[theme].primary,
+    'success-container': success[theme].primaryContainer,
 
-    'success-opposite': success[oppositeTheme].color,
+    'success-opposite': success[oppositeTheme].primary,
     surface: scheme.surface,
     'surface-container': scheme.surfaceContainer,
     'surface-container-high': scheme.surfaceContainerHigh,
@@ -134,12 +134,12 @@ const getCustomThemeColors = ({
     'surface-container-low': scheme.surfaceContainerLow,
     'surface-container-lowest': scheme.surfaceContainerLowest,
     'surface-variant': scheme.surfaceVariant,
-    tertiary: useExactColors ? secondary : tertiary[theme].color,
+    tertiary: useExactColors ? secondary : tertiary[theme].primary,
 
-    'tertiary-container': tertiary[theme].colorContainer,
-    warning: warning[theme].color,
-    'warning-container': warning[theme].colorContainer,
-    'warning-opposite': warning[oppositeTheme].color,
+    'tertiary-container': tertiary[theme].primaryContainer,
+    warning: warning[theme].primary,
+    'warning-container': warning[theme].primaryContainer,
+    'warning-opposite': warning[oppositeTheme].primary,
   }
 
   return Object.fromEntries(

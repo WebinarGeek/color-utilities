@@ -1,11 +1,5 @@
 export { getOppositeTheme, isValidHexColor } from './helpers.ts'
 export {
-  type ColorGroup,
-  type CustomColorTones,
-  generateMaterialTheme,
-  type MaterialTheme,
-} from './materialTheme.ts'
-export {
   type ColorToken,
   getThemeColors,
   type ThemeColors,

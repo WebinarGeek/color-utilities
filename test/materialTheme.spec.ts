@@ -1,5 +1,5 @@
 import { Contrast, Hct, hexFromArgb } from '@material/material-color-utilities'
-import { generateMaterialTheme } from '../src/index.ts'
+import { generateMaterialTheme } from '../src/materialTheme.ts'
 
 const getContrast = (foreground: number, background: number) =>
   Contrast.ratioOfTones(
@@ -16,13 +16,13 @@ const expectGray = (argb: number) => {
 
 describe('generateMaterialTheme', () => {
   test('Keeps the generated theme colors stable', () => {
-    const { customColors, schemes } = generateMaterialTheme({
+    const { accent, secondary, success, warning } = generateMaterialTheme({
       accentColor: '#1E69FF',
       secondaryColor: '#FF9D1F',
     })
 
     // Pin the brand and surface colors in both modes using ARGB values.
-    expect(schemes.light).toMatchObject({
+    expect(accent.light).toMatchObject({
       onPrimary: 0xffffffff,
       primary: 0xff0053d9,
       primaryContainer: 0xffdbe1ff,
@@ -34,7 +34,7 @@ describe('generateMaterialTheme', () => {
       surfaceContainerLow: 0xfff5f3f7,
       surfaceContainerLowest: 0xffffffff,
     })
-    expect(schemes.dark).toMatchObject({
+    expect(accent.dark).toMatchObject({
       onPrimary: 0xff002a77,
       primary: 0xffb4c5ff,
       primaryContainer: 0xff003ea7,
@@ -47,88 +47,83 @@ describe('generateMaterialTheme', () => {
       surfaceContainerLowest: 0xff0d0e11,
     })
 
-    expect(customColors).toEqual([
-      // Secondary
-      {
-        dark: {
-          color: 0xffffb86f,
-          colorContainer: 0xff693c00,
-          onColor: 0xff4a2900,
-          onColorContainer: 0xffffdcbd,
-        },
-        light: {
-          color: 0xff8a5100,
-          colorContainer: 0xffffdcbd,
-          onColor: 0xffffffff,
-          onColorContainer: 0xff693c00,
-        },
+    expect(secondary).toMatchObject({
+      dark: {
+        onPrimary: 0xff4a2900,
+        onPrimaryContainer: 0xffffdcbd,
+        primary: 0xffffb86f,
+        primaryContainer: 0xff693c00,
       },
-      // Warning
-      {
-        dark: {
-          color: 0xffebc300,
-          colorContainer: 0xff554500,
-          onColor: 0xff3b2f00,
-          onColorContainer: 0xffffe178,
-        },
-        light: {
-          color: 0xff715d00,
-          colorContainer: 0xffffe178,
-          onColor: 0xffffffff,
-          onColorContainer: 0xff554500,
-        },
+      light: {
+        onPrimary: 0xffffffff,
+        onPrimaryContainer: 0xff693c00,
+        primary: 0xff8a5100,
+        primaryContainer: 0xffffdcbd,
       },
-      // Success
-      {
-        dark: {
-          color: 0xffb1d26c,
-          colorContainer: 0xff374e00,
-          onColor: 0xff253600,
-          onColorContainer: 0xffccef85,
-        },
-        light: {
-          color: 0xff4b6709,
-          colorContainer: 0xffccef85,
-          onColor: 0xffffffff,
-          onColorContainer: 0xff374e00,
-        },
+    })
+    expect(warning).toMatchObject({
+      dark: {
+        onPrimary: 0xff3b2f00,
+        onPrimaryContainer: 0xffffe178,
+        primary: 0xffebc300,
+        primaryContainer: 0xff554500,
       },
-    ])
+      light: {
+        onPrimary: 0xffffffff,
+        onPrimaryContainer: 0xff554500,
+        primary: 0xff715d00,
+        primaryContainer: 0xffffe178,
+      },
+    })
+    expect(success).toMatchObject({
+      dark: {
+        onPrimary: 0xff253600,
+        onPrimaryContainer: 0xffccef85,
+        primary: 0xffb1d26c,
+        primaryContainer: 0xff374e00,
+      },
+      light: {
+        onPrimary: 0xffffffff,
+        onPrimaryContainer: 0xff374e00,
+        primary: 0xff4b6709,
+        primaryContainer: 0xffccef85,
+      },
+    })
   })
 
   test('Gives almost gray colors a weaker color boost', () => {
     // Almost gray, so the theme gets 35% of its color. Without this it would
     // be the stronger blue 0xff3d5aa9.
-    const { customColors, schemes } = generateMaterialTheme({
+    const { accent, secondary } = generateMaterialTheme({
       accentColor: '#78787E',
       secondaryColor: '#78787E',
     })
 
-    expect(schemes.light).toMatchObject({
+    expect(accent.light).toMatchObject({
       primary: 0xff585e73,
       primaryContainer: 0xffdce1fb,
     })
-    expect(schemes.dark).toMatchObject({
+    expect(accent.dark).toMatchObject({
       primary: 0xffc0c6de,
       primaryContainer: 0xff40465a,
     })
-    expect(customColors[0].light.color).toBe(0xff585e73)
+    expect(secondary.light.primary).toBe(0xff585e73)
   })
 
   test.each(['#000000', '#FFFFFF', '#808080'])(
     'Generates gray colors for %s',
     (grayColor) => {
-      const { customColors, schemes } = generateMaterialTheme({
+      const { accent, secondary } = generateMaterialTheme({
         accentColor: grayColor,
         secondaryColor: grayColor,
       })
 
       for (const theme of ['light', 'dark'] as const) {
-        expectGray(schemes[theme].primary)
-        expectGray(schemes[theme].primaryContainer)
-        expectGray(schemes[theme].secondaryContainer)
-        expectGray(schemes[theme].surface)
-        expectGray(customColors[0][theme].color)
+        expectGray(accent[theme].primary)
+        expectGray(accent[theme].primaryContainer)
+        expectGray(accent[theme].secondaryContainer)
+        expectGray(accent[theme].surface)
+        expectGray(secondary[theme].primary)
       }
     },
   )
@@ -136,7 +131,7 @@ describe('generateMaterialTheme', () => {
   test.each(['light', 'dark'] as const)(
     'Generates at least 7:1 contrast for text in high contrast %s mode',
     (theme) => {
-      const { customColors, schemes } = generateMaterialTheme({
+      const { accent, secondary } = generateMaterialTheme({
         accentColor: '#1E69FF',
         highContrast: true,
         secondaryColor: '#FF9D1F',
@@ -144,9 +139,9 @@ describe('generateMaterialTheme', () => {
       const normalScheme = generateMaterialTheme({
         accentColor: '#1E69FF',
         secondaryColor: '#FF9D1F',
-      }).schemes[theme]
-      const scheme = schemes[theme]
-      const tertiary = customColors[0][theme]
+      }).accent[theme]
+      const scheme = accent[theme]
+      const tertiary = secondary[theme]
 
       expect(getContrast(scheme.onSurface, scheme.surface)).toBeGreaterThan(7)
       expect(getContrast(scheme.primary, scheme.surface)).toBeGreaterThan(7)
@@ -154,7 +149,7 @@ describe('generateMaterialTheme', () => {
         getContrast(scheme.onPrimaryContainer, scheme.primaryContainer),
       ).toBeGreaterThan(7)
       expect(
-        getContrast(tertiary.onColorContainer, tertiary.colorContainer),
+        getContrast(tertiary.onPrimaryContainer, tertiary.primaryContainer),
       ).toBeGreaterThan(7)
 
       // Validate the high contrast scheme has higher contrast than the normal scheme
@@ -175,11 +170,11 @@ describe('generateMaterialTheme', () => {
       secondaryColor: '#FF9D1F',
     })
 
-    expect(highContrastTheme.schemes.light.surface).toBe(
-      normalTheme.schemes.light.surface,
+    expect(highContrastTheme.accent.light.surface).toBe(
+      normalTheme.accent.light.surface,
     )
-    expect(highContrastTheme.schemes.dark.surface).toBe(
-      normalTheme.schemes.dark.surface,
+    expect(highContrastTheme.accent.dark.surface).toBe(
+      normalTheme.accent.dark.surface,
     )
   })
 })
