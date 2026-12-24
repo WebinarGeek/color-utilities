@@ -3,7 +3,7 @@
 Shared color themes for WebinarGeek projects. The themes follow [Material Design 3](https://m3.material.io/styles/color/system/overview). The package has:
 
 - the default light and dark themes, also in high contrast
-- functions that generate a custom theme from an accent color and a secondary color
+- custom themes, generated from an accent color and a secondary color
 
 Malong, the Rails app and the website use the same colors from this package.
 
@@ -22,15 +22,15 @@ npm picks the newest tag that matches the range. The lockfile keeps the exact co
 ## Usage
 
 ```ts
-import {
-  getCustomThemeColors,
-  getDefaultThemeColors,
-} from '@webinargeek/color-utilities'
+import { getThemeColors } from '@webinargeek/color-utilities'
 
-getDefaultThemeColors({ theme: 'light' })
+// Default theme
+getThemeColors({ theme: 'light' })
 // { primary: '#0053d9', 'on-primary': '#ffffff', ... }
 
-getCustomThemeColors({
+// Custom theme
+getThemeColors({
+  customThemeEnabled: true,
   accentColor: '#E30613',
   secondaryColor: '#FF9D1F',
   theme: 'dark',
@@ -39,7 +39,7 @@ getCustomThemeColors({
 })
 ```
 
-`getThemeColors` picks the default or the custom theme from the theme settings.
+Without `customThemeEnabled: true`, you get the default theme, also when you pass colors. A custom theme without an accent or secondary color uses the WebinarGeek color for it.
 
 The default colors are also available as JSON, in `@webinargeek/color-utilities/default-themes.json`.
 

@@ -916,8 +916,8 @@ interface MaterialTheme {
   schemes: Record<ThemeType, DynamicScheme>;
 }
 /**
- * Generates the Material schemes. Most projects need `getCustomThemeColors`
- * instead, which returns the color for each token.
+ * Generates the Material schemes. Most projects need `getThemeColors` instead,
+ * which returns the color for each token.
  */
 export declare const generateMaterialTheme: ({ accentColor, highContrast, secondaryColor }: {
   accentColor: string;
@@ -952,7 +952,6 @@ declare let light: {
   "surface-container": string;
   "surface-container-high": string;
   "surface-container-highest": string;
-  "surface-6": string;
   outline: string;
   "outline-variant": string;
   warning: string;
@@ -1004,7 +1003,6 @@ declare let dark: {
   "surface-container": string;
   "surface-container-high": string;
   "surface-container-highest": string;
-  "surface-6": string;
   outline: string;
   "outline-variant": string;
   warning: string;
@@ -1057,7 +1055,6 @@ declare let lightHighContrast: {
   "surface-container": string;
   "surface-container-high": string;
   "surface-container-highest": string;
-  "surface-6": string;
   outline: string;
   "outline-variant": string;
   warning: string;
@@ -1110,7 +1107,6 @@ declare let darkHighContrast: {
   "surface-container": string;
   "surface-container-high": string;
   "surface-container-highest": string;
-  "surface-6": string;
   outline: string;
   "outline-variant": string;
   warning: string;
@@ -1141,17 +1137,6 @@ type ColorToken = keyof typeof __json_default_export.light;
 type ThemeColors = Record<ColorToken, string> & {
   'primary-opposite'?: string;
 };
-export declare const getDefaultThemeColors: ({ highContrast, theme }: {
-  highContrast?: boolean;
-  theme: ThemeType;
-}) => ThemeColors;
-export declare const getCustomThemeColors: ({ accentColor, applyExactThemeColors, highContrast, secondaryColor, theme }: {
-  accentColor: string;
-  applyExactThemeColors?: boolean;
-  highContrast?: boolean;
-  secondaryColor: string;
-  theme: ThemeType;
-}) => ThemeColors;
 /** Returns the default or the custom theme, based on the theme settings */
 export declare const getThemeColors: ({ accentColor, applyExactThemeColors, customThemeEnabled, highContrast, secondaryColor, theme }: ThemeConfiguration) => ThemeColors;
 export type { ColorGroup, ColorToken, CustomColorTones, CustomThemeColor, MaterialTheme, ThemeColors, ThemeConfiguration, ThemeType };

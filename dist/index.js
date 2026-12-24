@@ -84,23 +84,6 @@ function sanitizeDegreesDouble(degrees) {
 	return degrees;
 }
 /**
-* Sign of direction change needed to travel from one angle to
-* another.
-*
-* For angles that are 180 degrees apart from each other, both
-* directions have the same travel distance, so either direction is
-* shortest. The value 1.0 is returned in this case.
-*
-* @param from The angle travel starts from, in degrees.
-* @param to The angle travel ends at, in degrees.
-* @return -1 if decreasing from leads to the shortest travel
-* distance, 1 if increasing from leads to the shortest travel
-* distance.
-*/
-function rotationDirection(from, to) {
-	return sanitizeDegreesDouble(to - from) <= 180 ? 1 : -1;
-}
-/**
 * Distance of two points on a circle, represented using degrees.
 */
 function differenceDegrees(a, b) {
@@ -1567,69 +1550,6 @@ var Hct = class Hct {
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-/**
-* Functions for blending in HCT and CAM16.
-*/
-var Blend = class Blend {
-	/**
-	* Blend the design color's HCT hue towards the key color's HCT
-	* hue, in a way that leaves the original color recognizable and
-	* recognizably shifted towards the key color.
-	*
-	* @param designColor ARGB representation of an arbitrary color.
-	* @param sourceColor ARGB representation of the main theme color.
-	* @return The design color with a hue shifted towards the
-	* system's color, a slightly warmer/cooler variant of the design
-	* color's hue.
-	*/
-	static harmonize(designColor, sourceColor) {
-		const fromHct = Hct.fromInt(designColor);
-		const toHct = Hct.fromInt(sourceColor);
-		const differenceDegrees$2 = differenceDegrees(fromHct.hue, toHct.hue);
-		const rotationDegrees = Math.min(differenceDegrees$2 * .5, 15);
-		const outputHue = sanitizeDegreesDouble(fromHct.hue + rotationDegrees * rotationDirection(fromHct.hue, toHct.hue));
-		return Hct.from(outputHue, fromHct.chroma, fromHct.tone).toInt();
-	}
-	/**
-	* Blends hue from one color into another. The chroma and tone of
-	* the original color are maintained.
-	*
-	* @param from ARGB representation of color
-	* @param to ARGB representation of color
-	* @param amount how much blending to perform; 0.0 >= and <= 1.0
-	* @return from, with a hue blended towards to. Chroma and tone
-	* are constant.
-	*/
-	static hctHue(from, to, amount) {
-		const ucs = Blend.cam16Ucs(from, to, amount);
-		const ucsCam = Cam16.fromInt(ucs);
-		const fromCam = Cam16.fromInt(from);
-		return Hct.from(ucsCam.hue, fromCam.chroma, lstarFromArgb(from)).toInt();
-	}
-	/**
-	* Blend in CAM16-UCS space.
-	*
-	* @param from ARGB representation of color
-	* @param to ARGB representation of color
-	* @param amount how much blending to perform; 0.0 >= and <= 1.0
-	* @return from, blended towards to. Hue, chroma, and tone will
-	* change.
-	*/
-	static cam16Ucs(from, to, amount) {
-		const fromCam = Cam16.fromInt(from);
-		const toCam = Cam16.fromInt(to);
-		const fromJ = fromCam.jstar;
-		const fromA = fromCam.astar;
-		const fromB = fromCam.bstar;
-		const toJ = toCam.jstar;
-		const toA = toCam.astar;
-		const toB = toCam.bstar;
-		const jstar = fromJ + (toJ - fromJ) * amount;
-		const astar = fromA + (toA - fromA) * amount;
-		const bstar = fromB + (toB - fromB) * amount;
-		return Cam16.fromUcs(jstar, astar, bstar).toInt();
-	}
-};
 // node_modules/@material/material-color-utilities/contrast/contrast.js
 /**
 * @license
@@ -5731,8 +5651,8 @@ const createColorGroup = ({ highContrast, theme, value }) => {
 	};
 };
 /**
-* Generates the Material schemes. Most projects need `getCustomThemeColors`
-* instead, which returns the color for each token.
+* Generates the Material schemes. Most projects need `getThemeColors` instead,
+* which returns the color for each token.
 */
 const generateMaterialTheme = ({ accentColor, highContrast = false, secondaryColor }) => {
 	const source = argbFromHex(accentColor);
@@ -5803,7 +5723,6 @@ var default_themes_default = {
 		"surface-container": "#eaedff",
 		"surface-container-high": "#e3e7ff",
 		"surface-container-highest": "#dbe1ff",
-		"surface-6": "#d3d9ed",
 		"outline": "#6375ac",
 		"outline-variant": "#b4c5ff",
 		"warning": "#705d0d",
@@ -5855,7 +5774,6 @@ var default_themes_default = {
 		"surface-container": "#17203c",
 		"surface-container-high": "#202945",
 		"surface-container-highest": "#2b3450",
-		"surface-6": "#212c47",
 		"outline": "#7d8fc8",
 		"outline-variant": "#324478",
 		"warning": "#dfc56d",
@@ -5908,7 +5826,6 @@ var default_themes_default = {
 		"surface-container": "#dfe0ee",
 		"surface-container-high": "#dddeec",
 		"surface-container-highest": "#d8dae9",
-		"surface-6": "#d4d6e6",
 		"outline": "#051129",
 		"outline-variant": "#0a2152",
 		"warning": "#362b00",
@@ -5961,7 +5878,6 @@ var default_themes_default = {
 		"surface-container": "#27282f",
 		"surface-container-high": "#292a31",
 		"surface-container-highest": "#2d2e35",
-		"surface-6": "#303239",
 		"outline": "#fafbff",
 		"outline-variant": "#e6eafa",
 		"warning": "#ffefc2",
@@ -5998,7 +5914,6 @@ const defaultTheme = "dark";
 const isTheme = (value) => typeof value === "string" && ["dark", "light"].includes(value);
 // src/themeColors.ts
 const ON_COLOR_CONTRAST_RATIO = 13;
-const SURFACE_6_TINT = .16;
 /**
 * Generates the text color for an exact brand color. Material generates the
 * text color for all other colors.
@@ -6060,7 +5975,6 @@ const getCustomThemeColors = ({ accentColor, applyExactThemeColors = false, high
 		"success-container": success[theme].colorContainer,
 		"success-opposite": success[oppositeTheme].color,
 		surface: scheme.surface,
-		"surface-6": Blend.cam16Ucs(scheme.surface, scheme.primary, SURFACE_6_TINT),
 		"surface-container": scheme.surfaceContainer,
 		"surface-container-high": scheme.surfaceContainerHigh,
 		"surface-container-highest": scheme.surfaceContainerHighest,
@@ -6086,4 +6000,4 @@ const getThemeColors = ({ accentColor, applyExactThemeColors, customThemeEnabled
 	highContrast,
 	theme
 });
-export { defaultAccentColor, defaultCustomColor, defaultSecondaryColor, defaultTheme, generateMaterialTheme, getCustomThemeColors, getDefaultThemeColors, getOppositeTheme, getThemeColors, isTheme, isValidHexColor, themes };
+export { defaultAccentColor, defaultCustomColor, defaultSecondaryColor, defaultTheme, generateMaterialTheme, getOppositeTheme, getThemeColors, isTheme, isValidHexColor, themes };

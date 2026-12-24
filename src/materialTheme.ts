@@ -117,8 +117,8 @@ const createColorGroup = ({
 }
 
 /**
- * Generates the Material schemes. Most projects need `getCustomThemeColors`
- * instead, which returns the color for each token.
+ * Generates the Material schemes. Most projects need `getThemeColors` instead,
+ * which returns the color for each token.
  */
 export const generateMaterialTheme = ({
   accentColor,

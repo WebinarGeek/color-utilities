@@ -7,8 +7,6 @@ export {
 } from './materialTheme.ts'
 export {
   type ColorToken,
-  getCustomThemeColors,
-  getDefaultThemeColors,
   getThemeColors,
   type ThemeColors,
 } from './themeColors.ts'

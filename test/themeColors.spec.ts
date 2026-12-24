@@ -1,46 +1,43 @@
-import {
-  getCustomThemeColors,
-  getDefaultThemeColors,
-  getThemeColors,
-} from '../src/index.ts'
+import { getThemeColors } from '../src/index.ts'
 
 const brandColors = { accentColor: '#E30613', secondaryColor: '#00AA55' }
+const customTheme = { ...brandColors, customThemeEnabled: true }
 
 describe('themeColors', () => {
   test('Returns the default colors for each theme', () => {
-    expect(getDefaultThemeColors({ theme: 'light' })).toMatchObject({
+    expect(getThemeColors({ theme: 'light' })).toMatchObject({
       primary: '#0053d9',
       surface: '#faf8ff',
     })
-    expect(getDefaultThemeColors({ theme: 'dark' })).toMatchObject({
+    expect(getThemeColors({ theme: 'dark' })).toMatchObject({
       primary: '#b4c5ff',
       surface: '#08122d',
     })
-    expect(
-      getDefaultThemeColors({ highContrast: true, theme: 'dark' }),
-    ).toMatchObject({ primary: '#dbe1ff', surface: '#121318' })
+    expect(getThemeColors({ highContrast: true, theme: 'dark' })).toMatchObject(
+      { primary: '#dbe1ff', surface: '#121318' },
+    )
   })
 
   test('Does not change the default colors when a caller edits the result', () => {
-    getDefaultThemeColors({ theme: 'light' }).primary = '#000000'
+    getThemeColors({ theme: 'light' }).primary = '#000000'
 
-    expect(getDefaultThemeColors({ theme: 'light' }).primary).toBe('#0053d9')
+    expect(getThemeColors({ theme: 'light' }).primary).toBe('#0053d9')
   })
 
   test.each(['light', 'dark'] as const)(
     'Custom and default %s themes have the same tokens',
     (theme) => {
-      const customColors = getCustomThemeColors({ ...brandColors, theme })
+      const customColors = getThemeColors({ ...customTheme, theme })
 
       expect(Object.keys(customColors).sort()).toEqual(
-        Object.keys(getDefaultThemeColors({ theme })).sort(),
+        Object.keys(getThemeColors({ theme })).sort(),
       )
     },
   )
 
   test('Uses the exact brand colors', () => {
-    const colors = getCustomThemeColors({
-      ...brandColors,
+    const colors = getThemeColors({
+      ...customTheme,
       applyExactThemeColors: true,
       theme: 'light',
     })
@@ -51,24 +48,37 @@ describe('themeColors', () => {
 
   test('Ignores exact brand colors in high contrast', () => {
     const options = {
-      ...brandColors,
+      ...customTheme,
       highContrast: true,
       theme: 'light',
     } as const
 
-    expect(
-      getCustomThemeColors({ ...options, applyExactThemeColors: true }),
-    ).toEqual(getCustomThemeColors(options))
+    expect(getThemeColors({ ...options, applyExactThemeColors: true })).toEqual(
+      getThemeColors(options),
+    )
   })
 
-  test('Picks the default or the custom theme from the settings', () => {
-    const settings = { ...brandColors, theme: 'dark' } as const
-
-    expect(getThemeColors(settings)).toEqual(
-      getDefaultThemeColors({ theme: 'dark' }),
+  test('Ignores the brand colors when the custom theme is off', () => {
+    expect(getThemeColors({ ...brandColors, theme: 'dark' })).toEqual(
+      getThemeColors({ theme: 'dark' }),
     )
-    expect(getThemeColors({ ...settings, customThemeEnabled: true })).toEqual(
-      getCustomThemeColors(settings),
+  })
+
+  test('Uses the WebinarGeek colors when a custom theme has no colors', () => {
+    expect(
+      getThemeColors({
+        accentColor: null,
+        customThemeEnabled: true,
+        secondaryColor: null,
+        theme: 'dark',
+      }),
+    ).toEqual(
+      getThemeColors({
+        accentColor: '#1E69FF',
+        customThemeEnabled: true,
+        secondaryColor: '#FF9D1F',
+        theme: 'dark',
+      }),
     )
   })
 })

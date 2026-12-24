@@ -1,6 +1,5 @@
 import {
   argbFromHex,
-  Blend,
   DynamicColor,
   Hct,
   hexFromArgb,
@@ -27,9 +26,6 @@ export type ThemeColors = Record<ColorToken, string> & {
 // Contrast of the text on an exact brand color
 const ON_COLOR_CONTRAST_RATIO = 13
 
-// How much of the primary color is mixed into the surface for `surface-6`
-const SURFACE_6_TINT = 0.16
-
 /**
  * Generates the text color for an exact brand color. Material generates the
  * text color for all other colors.
@@ -42,7 +38,7 @@ const getOnColor = (argb: number) => {
   return TonalPalette.fromInt(argb).tone(foregroundTone)
 }
 
-export const getDefaultThemeColors = ({
+const getDefaultThemeColors = ({
   highContrast = false,
   theme,
 }: {
@@ -52,7 +48,7 @@ export const getDefaultThemeColors = ({
   ...defaultThemes[highContrast ? (`${theme}HighContrast` as const) : theme],
 })
 
-export const getCustomThemeColors = ({
+const getCustomThemeColors = ({
   accentColor,
   applyExactThemeColors = false,
   highContrast = false,
@@ -131,7 +127,6 @@ export const getCustomThemeColors = ({
 
     'success-opposite': success[oppositeTheme].color,
     surface: scheme.surface,
-    'surface-6': Blend.cam16Ucs(scheme.surface, scheme.primary, SURFACE_6_TINT),
     'surface-container': scheme.surfaceContainer,
     'surface-container-high': scheme.surfaceContainerHigh,
     'surface-container-highest': scheme.surfaceContainerHighest,
