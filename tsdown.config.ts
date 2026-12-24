@@ -5,6 +5,9 @@ import { defineConfig } from 'tsdown'
 // consumers don't install @material/material-color-utilities themselves.
 export default defineConfig({
   clean: true,
+  // Other projects, like the Rails app, read the default colors from this file
+  copy: ['src/default-themes.json'],
+  deps: { onlyBundle: ['@material/material-color-utilities'] },
   dts: true,
   entry: ['src/index.ts'],
   format: ['esm', 'cjs'],

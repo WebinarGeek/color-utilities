@@ -47,6 +47,10 @@ export default tseslint.config(
           withinDescribe: 'test',
         },
       ],
+      'jest/expect-expect': [
+        'error',
+        { assertFunctionNames: ['expect', 'expectGray'] },
+      ],
     },
   },
 )

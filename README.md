@@ -23,11 +23,25 @@ npm picks the newest tag that matches the range. The lockfile keeps the exact co
 
 ```ts
 import {
-  defaultAccentColor,
-  getOppositeTheme,
-  isValidHexColor,
+  getCustomThemeColors,
+  getDefaultThemeColors,
 } from '@webinargeek/color-utilities'
+
+getDefaultThemeColors({ theme: 'light' })
+// { primary: '#0053d9', 'on-primary': '#ffffff', ... }
+
+getCustomThemeColors({
+  accentColor: '#E30613',
+  secondaryColor: '#FF9D1F',
+  theme: 'dark',
+  applyExactThemeColors: false, // optional
+  highContrast: false, // optional
+})
 ```
+
+`getThemeColors` picks the default or the custom theme from the theme settings.
+
+The default colors are also available as JSON, in `@webinargeek/color-utilities/default-themes.json`.
 
 ## Development
 
