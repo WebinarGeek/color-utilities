@@ -23,8 +23,7 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "dist",
-    "THIRD_PARTY_LICENSES"
+    "dist"
   ],
   "scripts": {
     "build": "tsdown",
