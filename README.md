@@ -13,7 +13,7 @@ The package is not on the npm registry. Install it from GitHub with a version ra
 
 ```json
 "dependencies": {
-  "@webinargeek/color-utilities": "github:WebinarGeek/color-utilities#semver:^0.1.0"
+  "@webinargeek/color-utilities": "github:WebinarGeek/color-utilities#semver:^1.0.0"
 }
 ```
 
@@ -62,12 +62,11 @@ Run `npm run build` and commit `dist/` with every change to `src/`. CI fails if 
 We use [semver](https://semver.org/):
 
 - **Major**: you remove or rename a color token, or a function changes in a way that breaks callers.
-- **Minor**: you add a token or a function, **or the generated colors change**. Users of our products see the change, so call it out in the changeset.
+- **Minor**: you add a token or a function, **or the generated colors change**. Users of our products see the change, so call it out in the PR description.
 - **Patch**: a fix that doesn't change any color.
 
 To release:
 
-1. Add a changeset to each PR: `npm run changeset`.
-2. To release, open a PR that runs `npm run release:version`. This updates `package.json` and `CHANGELOG.md` from the changesets.
-3. Merge it. The release workflow creates the `vX.Y.Z` tag and the GitHub release.
-4. Update the version range in the projects that use the package.
+1. Run `npm version <major|minor|patch> --no-git-tag-version` in your PR. This updates `package.json` and `package-lock.json`.
+2. Merge the PR. The release workflow creates the `vX.Y.Z` tag and the GitHub release. GitHub writes the release notes from the merged PRs.
+3. Update the version range in the projects that use the package.
