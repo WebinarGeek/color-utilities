@@ -1,5 +1,10 @@
 export { getOppositeTheme, isValidHexColor } from './helpers.ts'
 export {
+  type ColorToken,
+  getThemeColors,
+  type ThemeColors,
+} from './themeColors.ts'
+export {
   type CustomThemeColor,
   defaultAccentColor,
   defaultCustomColor,

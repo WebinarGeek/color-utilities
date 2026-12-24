@@ -35,11 +35,4 @@ jobs:
             echo "$TAG already exists, nothing to release."
             exit 0
           fi
-          # The changelog section of this version, from its heading to the next one
-          VERSION="${TAG#v}"
-          awk -v heading="## $VERSION" '
-            $0 == heading { found = 1; next }
-            found && /^## / { exit }
-            found { print }
-          ' CHANGELOG.md > release-notes.md
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes

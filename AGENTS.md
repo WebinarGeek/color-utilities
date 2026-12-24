@@ -22,7 +22,7 @@ The code comes from Malong (`src/shared/themes/` in `WebinarGeek/malong`). Keep 
 
 - Consumers install this package from GitHub. They use the committed `dist/` folder, so run `npm run build` and include `dist/` in every change to `src/`.
 - `@material/material-color-utilities` stays in `devDependencies`, so tsdown bundles it into `dist/`.
-- Add a changeset (`npm run changeset`) to every PR that changes the package. Follow the semver rules in `README.md`.
+- Update the version (`npm version <major|minor|patch> --no-git-tag-version`) in every PR that changes the package. Follow the semver rules in `README.md`. Without a new version, there is no release.
 - Tests use `test()`, not `it()`. Match text with strings, not with regex.
 - Never commit or push to `main`. Use a branch and a PR.
 - Never use `git add .`. Stage only the files that belong to the change.
